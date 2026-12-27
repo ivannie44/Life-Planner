@@ -642,6 +642,25 @@
   fold('Special events', [get('evName').closest('.card'), get('eventList')], get('plan'));
   fold('Coming up', [get('coming')], get('today'));
 })();
+</script> <script>
+(function(){
+  var oldRow = choreRow;
+  choreRow = function(c, i){
+    var li = oldRow(c, i);
+    var pick = document.createElement('select');
+    ['Anyone','Me','Husband','Kids'].forEach(function(name){
+      var o = document.createElement('option');
+      o.textContent = name;
+      pick.appendChild(o);
+    });
+    pick.value = c.who || 'Anyone';
+    pick.style.cssText = 'flex:0 0 auto;padding:6px;font-size:16px';
+    pick.onchange = function(){ c.who = pick.value; save(); render(); };
+    li.appendChild(pick);
+    return li;
+  };
+  render();
+})();
 </script>
 </body>
 </html>
