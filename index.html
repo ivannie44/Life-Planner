@@ -16,33 +16,36 @@
   .c-blue { border-left-color:#2563a8; }
   .c-today { border-left-color:#0e8a6b; background:#f0faf6; }
   h3 { margin:0 0 10px; color:#4b2a8a; font-size:18px; }
-  .row { display:flex; gap:8px; margin-bottom:10px; }
-  input[type=text], input[type=number], select { flex:1; min-width:0; padding:12px; font-size:16px; border:2px solid #ddd6ee; border-radius:14px; background:#fff; color:#231a33; }
+  .row { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  input[type=text], input[type=number], input[type=date], select { flex:1; min-width:0; padding:12px; font-size:16px; border:2px solid #ddd6ee; border-radius:14px; background:#fff; color:#231a33; }
   input:focus, select:focus { outline:none; border-color:#5b2fa8; }
   input[type=checkbox] { width:22px; height:22px; accent-color:#0e8a6b; }
   button { background:#5b2fa8; color:#fff; border:0; border-radius:999px; padding:11px 20px; font-size:16px; font-weight:600; }
   button.alt { background:#0e8a6b; }
   button.small { background:#2563a8; padding:8px 14px; font-size:14px; }
   a.wm { background:#2563a8; color:#fff; text-decoration:none; border-radius:999px; padding:6px 12px; font-size:13px; font-weight:600; }
-  li { list-style:none; padding:10px 0; border-bottom:1px solid #eee9f6; display:flex; align-items:center; gap:10px; }
+  a.tg { background:#b3262e; color:#fff; text-decoration:none; border-radius:999px; padding:6px 12px; font-size:13px; font-weight:600; }
+  a.rc { background:#0e8a6b; color:#fff; text-decoration:none; border-radius:999px; padding:6px 12px; font-size:13px; font-weight:600; }
+  li { list-style:none; padding:10px 0; border-bottom:1px solid #eee9f6; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   ul { padding:0; margin:0 0 8px; }
   li.done span { text-decoration:line-through; color:#a79cc0; }
-  li span { flex:1; }
+  li span { flex:1; min-width:100px; }
   .x { background:none; color:#9b8fb3; padding:0 8px; font-size:20px; }
   .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .stat { background:#efeafa; border-radius:16px; padding:12px; }
   .stat small { color:#6b5f85; display:block; }
-  .stat b { font-size:20px; color:#4b2a8a; }
+  .stat b { font-size:19px; color:#4b2a8a; }
   .bar { background:#e6e0f2; border-radius:10px; height:16px; overflow:hidden; margin:8px 0; }
   .fill { background:linear-gradient(90deg,#0e8a6b,#2aa5a0); height:16px; border-radius:10px; }
-  .day { font-weight:800; font-size:18px; color:#4b2a8a; margin-bottom:8px; display:flex; align-items:center; gap:10px; }
-  .badge { background:#0e8a6b; color:#fff; border-radius:999px; font-size:12px; padding:3px 10px; font-weight:600; }
+  .day { font-weight:800; font-size:18px; color:#4b2a8a; margin-bottom:8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .badge { background:#0e8a6b; color:#fff; border-radius:999px; font-size:12px; padding:3px 10px; font-weight:600; font-style:normal; }
+  .badge.warn { background:#b3262e; }
   .sub { font-weight:700; color:#2563a8; margin:10px 0 4px; }
   .plan { font-size:17px; margin-bottom:6px; }
   .muted { color:#8a7fa3; }
-  nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:#fff; border-radius:26px 26px 0 0; box-shadow:0 -4px 16px rgba(75,42,138,.15); padding:8px 6px 22px; }
-  nav button { flex:1; background:none; color:#8a7fa3; border-radius:16px; padding:8px 0; font-size:11px; font-weight:600; }
-  nav button .ic { display:block; font-size:22px; margin-bottom:2px; }
+  nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:#fff; border-radius:26px 26px 0 0; box-shadow:0 -4px 16px rgba(75,42,138,.15); padding:8px 4px 22px; }
+  nav button { flex:1; background:none; color:#8a7fa3; border-radius:16px; padding:8px 0; font-size:10px; font-weight:600; }
+  nav button .ic { display:block; font-size:21px; margin-bottom:2px; }
   nav button.on { color:#5b2fa8; background:#efeafa; }
 </style>
 </head>
@@ -51,6 +54,8 @@
 
 <div class='page active' id='today'>
   <div class='card'><h3 id='date'></h3><div class='grid' id='dash'></div></div>
+  <div class='card c-blue' id='coming'></div>
+  <div class='card c-green' id='todayChores'></div>
   <div class='card c-today' id='todayPlan'></div>
   <div class='card c-blue'>
     <h3>Tasks for today</h3>
@@ -69,6 +74,7 @@
     <ul id='groceriesList'></ul>
     <button class='small' id='grocClear'>Clear checked items</button>
   </div>
+  <div class='card c-blue' id='ideas'></div>
 </div>
 
 <div class='page' id='meals'>
@@ -103,6 +109,7 @@
     <div class='row'>
       <input type='text' id='billName' placeholder='Bill name'>
       <input type='number' id='billAmt' placeholder='Amount' inputmode='decimal'>
+      <input type='number' id='billDay' placeholder='Due day of month (1-31)' inputmode='numeric'>
     </div>
     <div class='row'><button id='billBtn'>Add bill</button></div>
     <ul id='billsList'></ul>
@@ -119,17 +126,59 @@
   </div>
 </div>
 
+<div class='page' id='plan'>
+  <div class='card c-blue'>
+    <h3>New event</h3>
+    <div class='row'><input type='text' id='evName' placeholder='Event name (Bryson birthday)'></div>
+    <div class='row'>
+      <input type='date' id='evDate'>
+      <select id='evType'><option>Birthday</option><option>Christmas</option><option>Other</option></select>
+    </div>
+    <div class='row'><button id='evBtn'>Add event with a starter checklist</button></div>
+  </div>
+  <div id='eventList'></div>
+  <div class='card c-green'>
+    <h3>New chore</h3>
+    <div class='row'>
+      <input type='text' id='chName' placeholder='Chore (take out trash)'>
+      <select id='chFreq'><option>Daily</option><option>Weekly</option><option>Monthly</option></select>
+    </div>
+    <div class='row'><button id='chBtn' class='alt'>Add chore</button></div>
+  </div>
+  <div class='card c-green'>
+    <h3>All chores</h3>
+    <ul id='choreList'></ul>
+  </div>
+</div>
+
 <nav id='nav'>
   <button class='on' data-page='today' data-title='Home Base'><span class='ic'>&#127968;</span>Today</button>
   <button data-page='groceries' data-title='Groceries'><span class='ic'>&#128722;</span>Groceries</button>
   <button data-page='meals' data-title='Meals'><span class='ic'>&#127837;</span>Meals</button>
   <button data-page='week' data-title='Week'><span class='ic'>&#128197;</span>Week</button>
-  <button data-page='budget' data-title='Budget'><span class='ic'>&#128176;</span>Budget</button>
+  <button data-page='budget' data-title='Budget'><span class='ic'>&#128176;</span>Money</button>
+  <button data-page='plan' data-title='Events and Chores'><span class='ic'>&#127881;</span>Plan</button>
 </nav>
 
 <script>
   var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   var ORDER = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  var TEMPLATES = {
+    Birthday: ['Pick the date and time','Make the guest list','Send invitations','Plan the food','Order or bake the cake','Buy decorations','Plan games or activities','Buy or wrap the gift','Buy plates, cups and napkins','Get party favors','Confirm who is coming','Clean the house','Set up decorations'],
+    Christmas: ['Set the gift budget','Make the gift list','Buy gifts','Wrap gifts','Plan the holiday meal','Buy groceries for the meal','Send cards','Decorate the house','Plan the family schedule'],
+    Other: ['Decide what is needed','Set a budget','Make a list of supplies','Buy supplies','Plan the food','Confirm the details']
+  };
+  var RULES = [
+    {have:['lettuce','tomato'], need:'bacon', idea:'BLT sandwiches'},
+    {have:['lettuce','tomato'], need:'chicken', idea:'chicken salad'},
+    {have:['pasta','sauce'], need:'ground beef', idea:'spaghetti with meat sauce'},
+    {have:['tortilla','cheese'], need:'chicken', idea:'quesadillas'},
+    {have:['tortilla','ground beef'], need:'cheese', idea:'tacos'},
+    {have:['bread','cheese'], need:'tomato soup', idea:'grilled cheese and soup'},
+    {have:['eggs','bread'], need:'milk', idea:'french toast'},
+    {have:['rice','chicken'], need:'broccoli', idea:'chicken and rice'},
+    {have:['potato','cheese'], need:'broccoli', idea:'loaded baked potatoes'}
+  ];
   var data = JSON.parse(localStorage.getItem('homebase') || '{}');
   data.tasks = data.tasks || [];
   data.groceries = data.groceries || [];
@@ -138,6 +187,8 @@
   data.spend = data.spend || [];
   data.meals = data.meals || {};
   data.week = data.week || {};
+  data.events = data.events || [];
+  data.chores = data.chores || [];
   data.goals = data.goals || [
     {name:'Pay off credit card', target:5000, saved:0},
     {name:'Doctor appointments', target:0, saved:0},
@@ -149,7 +200,13 @@
   function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text !== undefined) e.textContent = text; return e; }
   function btn(label, cls, fn){ var b = el('button', cls, label); b.onclick = fn; return b; }
   function inp(ph, val){ var i = el('input'); i.type = 'text'; i.placeholder = ph; i.value = val || ''; return i; }
+  function link(label, cls, url){ var a = el('a', cls, label); a.href = url; return a; }
+  function xbtn(fn){ return btn(String.fromCharCode(215), 'x', fn); }
   function monthKey(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth()+1)).slice(-2); }
+  function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth()+1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function daysUntil(s){ var p = s.split('-'); var t = new Date(); t = new Date(t.getFullYear(), t.getMonth(), t.getDate()); var d = new Date(+p[0], +p[1]-1, +p[2]); return Math.round((d - t) / 86400000); }
+  function countdown(n){ if(n === 0) return 'Today'; if(n === 1) return 'Tomorrow'; if(n > 1) return 'In ' + n + ' days'; return 'Passed'; }
+  function ord(n){ var s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v-20)%10] || s[v] || s[0]); }
   function money(n){ return '$' + (Math.round(n*100)/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
   function sum(arr){ return arr.reduce(function(t,x){ return t + x.amount; }, 0); }
   function wk(day){
@@ -161,6 +218,22 @@
     var inc = data.income.filter(function(x){ return x.month === m; });
     var sp = data.spend.filter(function(x){ return x.month === m; });
     return sum(inc) - sum(data.bills) - sum(sp);
+  }
+  function billDays(b){
+    if(!b.dueDay) return null;
+    var now = new Date();
+    var last = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+    var due = new Date(now.getFullYear(), now.getMonth(), Math.min(b.dueDay, last));
+    var t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((due - t) / 86400000);
+  }
+  function billPaid(b){ return b.paid === monthKey(); }
+  function choreDue(c){
+    if(!c.last) return true;
+    var since = -daysUntil(c.last);
+    if(c.freq === 'Daily') return c.last !== todayStr();
+    if(c.freq === 'Weekly') return since >= 7;
+    return since >= 30;
   }
 
   function showPage(id){
@@ -194,12 +267,28 @@
       cb.onchange = function(){ item.done = !item.done; save(); render(); };
       li.appendChild(cb); li.appendChild(el('span', '', item.text));
       if(list === 'groceries'){
-        var a = el('a', 'wm', 'Walmart');
-        a.href = 'https://www.walmart.com/search?q=' + encodeURIComponent(item.text);
-        li.appendChild(a);
+        li.appendChild(link('Walmart', 'wm', 'https://www.walmart.com/search?q=' + encodeURIComponent(item.text)));
+        li.appendChild(link('Target', 'tg', 'https://www.target.com/s?searchTerm=' + encodeURIComponent(item.text)));
       }
-      li.appendChild(btn(String.fromCharCode(215), 'x', function(){ data[list].splice(i,1); save(); render(); }));
+      li.appendChild(xbtn(function(){ data[list].splice(i,1); save(); render(); }));
       ul.appendChild(li);
+    });
+  }
+
+  function drawIdeas(){
+    var box = $('ideas'); box.innerHTML = '';
+    var all = data.groceries.map(function(g){ return g.text.toLowerCase(); }).join(' | ');
+    var found = RULES.filter(function(r){
+      return r.have.every(function(h){ return all.indexOf(h) !== -1; }) && all.indexOf(r.need) === -1;
+    });
+    if(!found.length){ box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    box.appendChild(el('h3', '', 'Meal ideas'));
+    found.forEach(function(r){
+      var row = el('div', 'row');
+      row.appendChild(el('div', 'plan', 'Add ' + r.need + ' and make ' + r.idea));
+      row.appendChild(btn('Add ' + r.need, 'alt small', function(){ data.groceries.push({text:r.need, done:false}); save(); render(); }));
+      box.appendChild(row);
     });
   }
 
@@ -210,8 +299,8 @@
       var li = el('li', t.done ? 'done' : '');
       var cb = el('input'); cb.type = 'checkbox'; cb.checked = t.done;
       cb.onchange = function(){ t.done = !t.done; save(); render(); };
-      var x = btn(String.fromCharCode(215), 'x', function(){ d.todos.splice(i,1); save(); render(); });
-      li.appendChild(cb); li.appendChild(el('span', '', t.text)); li.appendChild(x);
+      li.appendChild(cb); li.appendChild(el('span', '', t.text));
+      li.appendChild(xbtn(function(){ d.todos.splice(i,1); save(); render(); }));
       ul.appendChild(li);
     });
     return ul;
@@ -225,19 +314,68 @@
     return s;
   }
 
+  function nextEvent(){
+    var up = data.events.filter(function(e){ return daysUntil(e.date) >= 0; });
+    up.sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+    return up[0] || null;
+  }
+
   function drawDash(){
     var today = DAYS[new Date().getDay()];
     var d = wk(today);
     var tasksLeft = data.tasks.filter(function(x){ return !x.done; }).length;
     var grocLeft = data.groceries.filter(function(x){ return !x.done; }).length;
     var workLeft = d.todos.filter(function(x){ return !x.done; }).length;
+    var choresDue = data.chores.filter(choreDue).length;
     var meal = data.meals[today];
+    var ne = nextEvent();
     var box = $('dash'); box.innerHTML = '';
     box.appendChild(stat('Tasks left', String(tasksLeft)));
     box.appendChild(stat('Groceries to buy', String(grocLeft)));
     box.appendChild(stat('Left this month', money(moneyLeft())));
+    box.appendChild(stat('Chores due', String(choresDue)));
+    box.appendChild(stat('Next event', ne ? ne.name : 'None', ne ? countdown(daysUntil(ne.date)) : ''));
     if(d.isWork) box.appendChild(stat('Work to-dos left', String(workLeft)));
     else box.appendChild(stat('Dinner tonight', (meal && meal.name) ? meal.name : 'Not set'));
+  }
+
+  function drawComing(){
+    var box = $('coming'); box.innerHTML = '';
+    box.appendChild(el('h3', '', 'Coming up'));
+    var any = false;
+    var ne = nextEvent();
+    if(ne){
+      var left = ne.tasks.filter(function(t){ return !t.done; }).length;
+      box.appendChild(el('div', 'plan', ne.name + ': ' + countdown(daysUntil(ne.date)) + ', ' + left + ' tasks left'));
+      any = true;
+    }
+    data.bills.forEach(function(b){
+      var n = billDays(b);
+      if(n !== null && !billPaid(b) && n <= 7){
+        box.appendChild(el('div', 'plan', b.name + ' ' + money(b.amount) + ': ' + (n < 0 ? 'overdue' : (n === 0 ? 'due today' : 'due in ' + n + ' days'))));
+        any = true;
+      }
+    });
+    if(!any) box.appendChild(el('div', 'muted', 'Nothing coming up this week.'));
+  }
+
+  function choreRow(c, i){
+    var li = el('li');
+    li.appendChild(el('span', '', c.name));
+    li.appendChild(el('em', 'badge', c.freq));
+    if(choreDue(c)) li.appendChild(btn('Done', 'alt small', function(){ c.last = todayStr(); save(); render(); }));
+    else li.appendChild(el('em', 'badge', 'Done for now'));
+    return li;
+  }
+
+  function drawTodayChores(){
+    var box = $('todayChores'); box.innerHTML = '';
+    box.appendChild(el('h3', '', 'Chores due'));
+    var ul = el('ul');
+    var n = 0;
+    data.chores.forEach(function(c, i){ if(choreDue(c)){ ul.appendChild(choreRow(c, i)); n++; } });
+    box.appendChild(ul);
+    if(!n) box.appendChild(el('div', 'muted', data.chores.length ? 'All caught up.' : 'No chores yet. Add some on the Plan tab.'));
   }
 
   function drawToday(){
@@ -253,7 +391,13 @@
       if(!d.todos.length) box.appendChild(el('div', 'muted', 'No work tasks yet. Add them on the Week tab.'));
     }
     var m = data.meals[today];
-    $('dinnerShow').textContent = (m && m.name) ? m.name : 'Nothing planned yet. Add it on the Meals tab.';
+    var dn = $('dinnerShow'); dn.innerHTML = '';
+    if(m && m.name){
+      dn.appendChild(el('div', 'plan', m.name));
+      dn.appendChild(link('Find a recipe', 'rc', 'https://www.google.com/search?q=' + encodeURIComponent(m.name + ' recipe')));
+    } else {
+      dn.appendChild(el('div', 'muted', 'Nothing planned yet. Add it on the Meals tab.'));
+    }
   }
 
   function drawMeals(){
@@ -278,6 +422,7 @@
         });
         save(); render();
       }));
+      if(m.name) r3.appendChild(link('Find a recipe', 'rc', 'https://www.google.com/search?q=' + encodeURIComponent(m.name + ' recipe')));
       card.appendChild(r1); card.appendChild(r2); card.appendChild(r3);
       box.appendChild(card);
     });
@@ -291,8 +436,8 @@
       var d = wk(day);
       var card = el('div', 'card' + (day === today ? ' c-today' : ' c-blue'));
       var head = el('div', 'day', day);
-      if(day === today) head.appendChild(el('span', 'badge', 'Today'));
-      if(d.isWork) head.appendChild(el('span', 'badge', 'Work day'));
+      if(day === today) head.appendChild(el('em', 'badge', 'Today'));
+      if(d.isWork) head.appendChild(el('em', 'badge', 'Work day'));
       card.appendChild(head);
 
       var plan = inp('Plan with the kids (story time, park...)', d.plan);
@@ -326,7 +471,24 @@
       if(onlyMonth && item.month !== monthKey()) return;
       var li = el('li');
       li.appendChild(el('span', '', labelFn(item) + '  ' + money(item.amount)));
-      li.appendChild(btn(String.fromCharCode(215), 'x', function(){ data[listName].splice(i,1); save(); render(); }));
+      li.appendChild(xbtn(function(){ data[listName].splice(i,1); save(); render(); }));
+      ul.appendChild(li);
+    });
+  }
+
+  function drawBills(){
+    var ul = $('billsList'); ul.innerHTML = '';
+    data.bills.forEach(function(b, i){
+      var li = el('li');
+      li.appendChild(el('span', '', b.name + '  ' + money(b.amount)));
+      if(b.dueDay){
+        var n = billDays(b);
+        var paid = billPaid(b);
+        var tag = el('em', 'badge' + ((!paid && n < 0) ? ' warn' : ''), paid ? 'Paid' : ((n < 0) ? 'Overdue' : 'Due the ' + ord(b.dueDay)));
+        li.appendChild(tag);
+        li.appendChild(btn(paid ? 'Undo' : 'Paid', 'small', function(){ b.paid = paid ? '' : monthKey(); save(); render(); }));
+      }
+      li.appendChild(xbtn(function(){ data.bills.splice(i,1); save(); render(); }));
       ul.appendChild(li);
     });
   }
@@ -375,14 +537,61 @@
     });
 
     drawMoney('income','incomeList',function(x){ return x.source; }, true);
-    drawMoney('bills','billsList',function(x){ return x.name; }, false);
+    drawBills();
     drawMoney('spend','spendList',function(x){ return x.cat; }, true);
   }
 
+  function drawEvents(){
+    var box = $('eventList'); box.innerHTML = '';
+    data.events.slice().sort(function(a,b){ return a.date < b.date ? -1 : 1; }).forEach(function(ev){
+      var card = el('div', 'card c-blue');
+      var head = el('div', 'day', ev.name);
+      head.appendChild(el('em', 'badge' + (daysUntil(ev.date) < 0 ? ' warn' : ''), countdown(daysUntil(ev.date))));
+      card.appendChild(head);
+      var done = ev.tasks.filter(function(t){ return t.done; }).length;
+      var p = ev.tasks.length ? Math.round(done / ev.tasks.length * 100) : 0;
+      var bar = el('div', 'bar'); var fill = el('div', 'fill'); fill.style.width = p + '%'; bar.appendChild(fill);
+      card.appendChild(bar);
+      card.appendChild(el('div', 'muted', done + ' of ' + ev.tasks.length + ' done'));
+      var ul = el('ul');
+      ev.tasks.forEach(function(t, i){
+        var li = el('li', t.done ? 'done' : '');
+        var cb = el('input'); cb.type = 'checkbox'; cb.checked = t.done;
+        cb.onchange = function(){ t.done = !t.done; save(); render(); };
+        li.appendChild(cb); li.appendChild(el('span', '', t.text));
+        li.appendChild(xbtn(function(){ ev.tasks.splice(i,1); save(); render(); }));
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+      var t = inp('Add your own task', '');
+      var r = el('div', 'row'); r.appendChild(t);
+      r.appendChild(btn('Add', 'alt', function(){
+        var v = t.value.trim(); if(!v) return;
+        ev.tasks.push({text:v, done:false}); save(); render();
+      }));
+      card.appendChild(r);
+      var r2 = el('div', 'row');
+      r2.appendChild(btn('Delete event', 'small', function(){
+        if(confirm('Delete this event?')){ data.events.splice(data.events.indexOf(ev), 1); save(); render(); }
+      }));
+      card.appendChild(r2);
+      box.appendChild(card);
+    });
+  }
+
+  function drawChores(){
+    var ul = $('choreList'); ul.innerHTML = '';
+    data.chores.forEach(function(c, i){
+      var li = choreRow(c, i);
+      li.appendChild(xbtn(function(){ data.chores.splice(i,1); save(); render(); }));
+      ul.appendChild(li);
+    });
+  }
+
   function render(){
-    drawList('tasks'); drawList('groceries');
+    drawList('tasks'); drawList('groceries'); drawIdeas();
     $('date').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
-    drawDash(); drawToday(); drawMeals(); drawWeek(); drawBudget();
+    drawDash(); drawComing(); drawTodayChores(); drawToday(); drawMeals(); drawWeek(); drawBudget(); drawEvents(); drawChores();
   }
 
   $('taskBtn').onclick = function(){ addItem('tasks','taskIn'); };
@@ -396,14 +605,26 @@
   };
   $('billBtn').onclick = function(){
     var name = $('billName').value.trim(); var amt = parseFloat($('billAmt').value);
+    var day = parseInt($('billDay').value, 10);
     if(!name || !amt) return;
-    data.bills.push({name:name, amount:amt});
-    $('billName').value = ''; $('billAmt').value = ''; save(); render();
+    data.bills.push({name:name, amount:amt, dueDay:(day >= 1 && day <= 31) ? day : 0, paid:''});
+    $('billName').value = ''; $('billAmt').value = ''; $('billDay').value = ''; save(); render();
   };
   $('spBtn').onclick = function(){
     var amt = parseFloat($('spAmt').value); if(!amt) return;
     data.spend.push({cat:$('spCat').value, amount:amt, month:monthKey()});
     $('spAmt').value = ''; save(); render();
+  };
+  $('evBtn').onclick = function(){
+    var name = $('evName').value.trim(); var date = $('evDate').value; var type = $('evType').value;
+    if(!name || !date) return;
+    data.events.push({name:name, date:date, type:type, tasks:TEMPLATES[type].map(function(t){ return {text:t, done:false}; })});
+    $('evName').value = ''; $('evDate').value = ''; save(); render();
+  };
+  $('chBtn').onclick = function(){
+    var name = $('chName').value.trim(); if(!name) return;
+    data.chores.push({name:name, freq:$('chFreq').value, last:''});
+    $('chName').value = ''; save(); render();
   };
   render();
 </script>
