@@ -1,64 +1,130 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang='en'>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Home Base">
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<meta name='apple-mobile-web-app-capable' content='yes'>
+<meta name='apple-mobile-web-app-title' content='Home Base'>
 <title>Home Base</title>
 <style>
-  body { margin:0; font-family:-apple-system,sans-serif; background:#f2f4f7; color:#1c1c1e; padding-bottom:80px; }
+  body { margin:0; font-family:-apple-system,sans-serif; background:#f2f4f7; color:#1c1c1e; padding-bottom:90px; }
   header { background:#3b6ef5; color:#fff; padding:50px 20px 16px; font-size:22px; font-weight:700; }
   .page { display:none; padding:16px; }
   .page.active { display:block; }
   .card { background:#fff; border-radius:14px; padding:14px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
   h3 { margin:0 0 8px; }
   .row { display:flex; gap:8px; margin-bottom:10px; }
-  input[type=text] { flex:1; padding:10px; font-size:16px; border:1px solid #ccd; border-radius:10px; }
+  input[type=text], input[type=number], select { flex:1; min-width:0; padding:10px; font-size:16px; border:1px solid #ccd; border-radius:10px; background:#fff; }
   button { background:#3b6ef5; color:#fff; border:0; border-radius:10px; padding:10px 14px; font-size:16px; }
   li { list-style:none; padding:10px 0; border-bottom:1px solid #eee; display:flex; align-items:center; gap:10px; }
   ul { padding:0; margin:0; }
   li.done span { text-decoration:line-through; color:#999; }
   li span { flex:1; }
   .x { background:none; color:#d33; padding:0 6px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .stat { background:#f2f4f7; border-radius:10px; padding:10px; }
+  .stat small { color:#666; display:block; }
+  .bar { background:#e3e6ec; border-radius:8px; height:14px; overflow:hidden; margin:6px 0; }
+  .fill { background:#34c759; height:14px; }
+  .small { background:#888; padding:6px 10px; font-size:14px; }
   nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:#fff; border-top:1px solid #ddd; padding-bottom:20px; }
   nav button { flex:1; background:none; color:#666; border-radius:0; padding:12px 0; font-size:13px; }
   nav button.on { color:#3b6ef5; font-weight:700; }
 </style>
 </head>
 <body>
-<header id="title">Today</header>
+<header id='title'>Today</header>
 
-<div class="page active" id="today">
-  <div class="card"><h3 id="date"></h3><div id="greet">Here's your day.</div></div>
-  <div class="card">
+<div class='page active' id='today'>
+  <div class='card'><h3 id='date'></h3><div id='snap'></div></div>
+  <div class='card'>
     <h3>Tasks for today</h3>
-    <div class="row"><input type="text" id="taskIn" placeholder="Add a task"><button onclick="addItem('tasks','taskIn')">Add</button></div>
-    <ul id="tasksList"></ul>
+    <div class='row'><input type='text' id='taskIn' placeholder='Add a task'><button onclick="addItem('tasks','taskIn')">Add</button></div>
+    <ul id='tasksList'></ul>
   </div>
-  <div class="card">
+  <div class='card'>
     <h3>Dinner tonight</h3>
-    <div class="row"><input type="text" id="dinnerIn" placeholder="What's for dinner?"><button onclick="setDinner()">Save</button></div>
-    <div id="dinnerShow"></div>
+    <div class='row'><input type='text' id='dinnerIn' placeholder='What is for dinner?'><button onclick='setDinner()'>Save</button></div>
+    <div id='dinnerShow'></div>
   </div>
 </div>
 
-<div class="page" id="groceries">
-  <div class="card">
-    <div class="row"><input type="text" id="grocIn" placeholder="Add a grocery item"><button onclick="addItem('groceries','grocIn')">Add</button></div>
-    <ul id="groceriesList"></ul>
-    <button onclick="clearDone('groceries')" style="background:#888">Clear checked items</button>
+<div class='page' id='groceries'>
+  <div class='card'>
+    <div class='row'><input type='text' id='grocIn' placeholder='Add a grocery item'><button onclick="addItem('groceries','grocIn')">Add</button></div>
+    <ul id='groceriesList'></ul>
+    <button class='small' onclick="clearDone('groceries')">Clear checked items</button>
+  </div>
+</div>
+
+<div class='page' id='budget'>
+  <div class='card'>
+    <h3 id='monthName'></h3>
+    <div class='grid' id='summary'></div>
+  </div>
+
+  <div class='card'>
+    <h3>Goals</h3>
+    <div id='goals'></div>
+  </div>
+
+  <div class='card'>
+    <h3>Income this month</h3>
+    <div class='row'>
+      <select id='incSrc'><option>Me</option><option>Husband</option><option>Side business</option></select>
+      <input type='number' id='incAmt' placeholder='Amount' inputmode='decimal'>
+    </div>
+    <div class='row'><button onclick='addIncome()'>Add income</button></div>
+    <ul id='incomeList'></ul>
+  </div>
+
+  <div class='card'>
+    <h3>Monthly bills (husband pays)</h3>
+    <div class='row'>
+      <input type='text' id='billName' placeholder='Bill name'>
+      <input type='number' id='billAmt' placeholder='Amount' inputmode='decimal'>
+    </div>
+    <div class='row'><button onclick='addBill()'>Add bill</button></div>
+    <ul id='billsList'></ul>
+  </div>
+
+  <div class='card'>
+    <h3>My spending this month</h3>
+    <div class='row'>
+      <select id='spCat'><option>Groceries</option><option>Gas</option><option>House cleaner</option><option>Kids outings</option><option>Other</option></select>
+      <input type='number' id='spAmt' placeholder='Amount' inputmode='decimal'>
+    </div>
+    <div class='row'><button onclick='addSpend()'>Add spending</button></div>
+    <div id='spByCat'></div>
+    <ul id='spendList'></ul>
   </div>
 </div>
 
 <nav>
-  <button class="on" onclick="show('today',this)">Today</button>
+  <button class='on' onclick="show('today',this)">Today</button>
   <button onclick="show('groceries',this)">Groceries</button>
+  <button onclick="show('budget',this)">Budget</button>
 </nav>
 
 <script>
-  var data = JSON.parse(localStorage.getItem('homebase') || '{"tasks":[],"groceries":[],"dinner":""}');
+  var data = JSON.parse(localStorage.getItem('homebase') || '{}');
+  data.tasks = data.tasks || [];
+  data.groceries = data.groceries || [];
+  data.dinner = data.dinner || '';
+  data.income = data.income || [];
+  data.bills = data.bills || [];
+  data.spend = data.spend || [];
+  data.goals = data.goals || [
+    {name:'Pay off credit card', target:5000, saved:0},
+    {name:'Doctor appointments', target:0, saved:0},
+    {name:'Savings account', target:0, saved:0}
+  ];
   function save(){ localStorage.setItem('homebase', JSON.stringify(data)); }
+
+  function monthKey(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth()+1)).slice(-2); }
+  function money(n){ return '$' + (Math.round(n*100)/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function esc(s){ var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function sum(arr){ return arr.reduce(function(t,x){ return t + x.amount; }, 0); }
 
   function show(id, btn){
     document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
@@ -81,6 +147,42 @@
   function clearDone(list){ data[list] = data[list].filter(function(x){ return !x.done; }); save(); render(); }
   function setDinner(){ data.dinner = document.getElementById('dinnerIn').value.trim(); document.getElementById('dinnerIn').value=''; save(); render(); }
 
+  function addIncome(){
+    var amt = parseFloat(document.getElementById('incAmt').value);
+    if(!amt) return;
+    data.income.push({source:document.getElementById('incSrc').value, amount:amt, month:monthKey()});
+    document.getElementById('incAmt').value = '';
+    save(); render();
+  }
+  function addBill(){
+    var name = document.getElementById('billName').value.trim();
+    var amt = parseFloat(document.getElementById('billAmt').value);
+    if(!name || !amt) return;
+    data.bills.push({name:name, amount:amt});
+    document.getElementById('billName').value = '';
+    document.getElementById('billAmt').value = '';
+    save(); render();
+  }
+  function addSpend(){
+    var amt = parseFloat(document.getElementById('spAmt').value);
+    if(!amt) return;
+    data.spend.push({cat:document.getElementById('spCat').value, amount:amt, month:monthKey()});
+    document.getElementById('spAmt').value = '';
+    save(); render();
+  }
+  function removeAt(list, i){ data[list].splice(i,1); save(); render(); }
+
+  function goalPay(i){
+    var v = parseFloat(prompt('How much did you put toward ' + data.goals[i].name + '?'));
+    if(!v) return;
+    data.goals[i].saved += v; save(); render();
+  }
+  function goalTarget(i){
+    var v = parseFloat(prompt('Target amount for ' + data.goals[i].name + '?'));
+    if(isNaN(v)) return;
+    data.goals[i].target = v; save(); render();
+  }
+
   function draw(list){
     var ul = document.getElementById(list + 'List');
     ul.innerHTML = '';
@@ -91,9 +193,23 @@
       cb.type = 'checkbox'; cb.checked = item.done;
       cb.onchange = function(){ toggle(list, i); };
       var sp = document.createElement('span'); sp.textContent = item.text;
-      var x = document.createElement('button'); x.className='x'; x.textContent='✕';
+      var x = document.createElement('button'); x.className='x'; x.textContent='x';
       x.onclick = function(){ remove(list, i); };
       li.appendChild(cb); li.appendChild(sp); li.appendChild(x);
+      ul.appendChild(li);
+    });
+  }
+
+  function drawMoney(listName, ulId, labelFn, onlyMonth){
+    var ul = document.getElementById(ulId);
+    ul.innerHTML = '';
+    data[listName].forEach(function(item, i){
+      if(onlyMonth && item.month !== monthKey()) return;
+      var li = document.createElement('li');
+      var sp = document.createElement('span'); sp.textContent = labelFn(item) + '  ' + money(item.amount);
+      var x = document.createElement('button'); x.className='x'; x.textContent='x';
+      x.onclick = function(){ removeAt(listName, i); };
+      li.appendChild(sp); li.appendChild(x);
       ul.appendChild(li);
     });
   }
@@ -102,6 +218,43 @@
     draw('tasks'); draw('groceries');
     document.getElementById('dinnerShow').textContent = data.dinner || 'Nothing planned yet.';
     document.getElementById('date').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+
+    var m = monthKey();
+    var inc = data.income.filter(function(x){ return x.month === m; });
+    var sp = data.spend.filter(function(x){ return x.month === m; });
+    var totalIn = sum(inc), totalBills = sum(data.bills), totalSp = sum(sp);
+    var hubIn = sum(inc.filter(function(x){ return x.source === 'Husband'; }));
+    var meIn = sum(inc.filter(function(x){ return x.source === 'Me'; }));
+    var left = totalIn - totalBills - totalSp;
+    var pct = hubIn > 0 ? Math.round(totalBills / hubIn * 100) + '% of his pay' : 'add his pay';
+
+    document.getElementById('monthName').textContent = new Date().toLocaleDateString(undefined,{month:'long',year:'numeric'});
+    document.getElementById('summary').innerHTML =
+      '<div class="stat"><small>Income in</small><b>' + money(totalIn) + '</b></div>' +
+      '<div class="stat"><small>Bills</small><b>' + money(totalBills) + '</b><small>' + pct + '</small></div>' +
+      '<div class="stat"><small>My spending</small><b>' + money(totalSp) + '</b><small>of my ' + money(meIn) + '</small></div>' +
+      '<div class="stat"><small>Left over</small><b>' + money(left) + '</b></div>';
+    document.getElementById('snap').innerHTML = 'Left over this month: <b>' + money(left) + '</b>';
+
+    var cats = {};
+    sp.forEach(function(x){ cats[x.cat] = (cats[x.cat] || 0) + x.amount; });
+    var catHtml = '';
+    Object.keys(cats).forEach(function(c){ catHtml += '<div>' + esc(c) + ': <b>' + money(cats[c]) + '</b></div>'; });
+    document.getElementById('spByCat').innerHTML = catHtml;
+
+    var g = '';
+    data.goals.forEach(function(goal, i){
+      var p = goal.target > 0 ? Math.min(100, Math.round(goal.saved / goal.target * 100)) : 0;
+      g += '<div style="margin-bottom:14px"><b>' + esc(goal.name) + '</b><div class="bar"><div class="fill" style="width:' + p + '%"></div></div>' +
+        money(goal.saved) + ' of ' + (goal.target > 0 ? money(goal.target) : 'no target yet') + ' (' + p + '%)<br><br>' +
+        '<button class="small" onclick="goalPay(' + i + ')">Add payment</button> ' +
+        '<button class="small" onclick="goalTarget(' + i + ')">Set target</button></div>';
+    });
+    document.getElementById('goals').innerHTML = g;
+
+    drawMoney('income','incomeList',function(x){ return x.source; }, true);
+    drawMoney('bills','billsList',function(x){ return x.name; }, false);
+    drawMoney('spend','spendList',function(x){ return x.cat; }, true);
   }
   render();
 </script>
