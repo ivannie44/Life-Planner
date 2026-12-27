@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Home Base">
+<title>Home Base</title>
+<style>
+  body { margin:0; font-family:-apple-system,sans-serif; background:#f2f4f7; color:#1c1c1e; padding-bottom:80px; }
+  header { background:#3b6ef5; color:#fff; padding:50px 20px 16px; font-size:22px; font-weight:700; }
+  .page { display:none; padding:16px; }
+  .page.active { display:block; }
+  .card { background:#fff; border-radius:14px; padding:14px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  h3 { margin:0 0 8px; }
+  .row { display:flex; gap:8px; margin-bottom:10px; }
+  input[type=text] { flex:1; padding:10px; font-size:16px; border:1px solid #ccd; border-radius:10px; }
+  button { background:#3b6ef5; color:#fff; border:0; border-radius:10px; padding:10px 14px; font-size:16px; }
+  li { list-style:none; padding:10px 0; border-bottom:1px solid #eee; display:flex; align-items:center; gap:10px; }
+  ul { padding:0; margin:0; }
+  li.done span { text-decoration:line-through; color:#999; }
+  li span { flex:1; }
+  .x { background:none; color:#d33; padding:0 6px; }
+  nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:#fff; border-top:1px solid #ddd; padding-bottom:20px; }
+  nav button { flex:1; background:none; color:#666; border-radius:0; padding:12px 0; font-size:13px; }
+  nav button.on { color:#3b6ef5; font-weight:700; }
+</style>
+</head>
+<body>
+<header id="title">Today</header>
+
+<div class="page active" id="today">
+  <div class="card"><h3 id="date"></h3><div id="greet">Here's your day.</div></div>
+  <div class="card">
+    <h3>Tasks for today</h3>
+    <div class="row"><input type="text" id="taskIn" placeholder="Add a task"><button onclick="addItem('tasks','taskIn')">Add</button></div>
+    <ul id="tasksList"></ul>
+  </div>
+  <div class="card">
+    <h3>Dinner tonight</h3>
+    <div class="row"><input type="text" id="dinnerIn" placeholder="What's for dinner?"><button onclick="setDinner()">Save</button></div>
+    <div id="dinnerShow"></div>
+  </div>
+</div>
+
+<div class="page" id="groceries">
+  <div class="card">
+    <div class="row"><input type="text" id="grocIn" placeholder="Add a grocery item"><button onclick="addItem('groceries','grocIn')">Add</button></div>
+    <ul id="groceriesList"></ul>
+    <button onclick="clearDone('groceries')" style="background:#888">Clear checked items</button>
+  </div>
+</div>
+
+<nav>
+  <button class="on" onclick="show('today',this)">Today</button>
+  <button onclick="show('groceries',this)">Groceries</button>
+</nav>
+
+<script>
+  var data = JSON.parse(localStorage.getItem('homebase') || '{"tasks":[],"groceries":[],"dinner":""}');
+  function save(){ localStorage.setItem('homebase', JSON.stringify(data)); }
+
+  function show(id, btn){
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('nav button').forEach(function(b){ b.classList.remove('on'); });
+    btn.classList.add('on');
+    document.getElementById('title').textContent = btn.textContent;
+  }
+
+  function addItem(list, inputId){
+    var box = document.getElementById(inputId);
+    var text = box.value.trim();
+    if(!text) return;
+    data[list].push({text:text, done:false});
+    box.value = '';
+    save(); render();
+  }
+  function toggle(list, i){ data[list][i].done = !data[list][i].done; save(); render(); }
+  function remove(list, i){ data[list].splice(i,1); save(); render(); }
+  function clearDone(list){ data[list] = data[list].filter(function(x){ return !x.done; }); save(); render(); }
+  function setDinner(){ data.dinner = document.getElementById('dinnerIn').value.trim(); document.getElementById('dinnerIn').value=''; save(); render(); }
+
+  function draw(list){
+    var ul = document.getElementById(list + 'List');
+    ul.innerHTML = '';
+    data[list].forEach(function(item, i){
+      var li = document.createElement('li');
+      if(item.done) li.className = 'done';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = item.done;
+      cb.onchange = function(){ toggle(list, i); };
+      var sp = document.createElement('span'); sp.textContent = item.text;
+      var x = document.createElement('button'); x.className='x'; x.textContent='✕';
+      x.onclick = function(){ remove(list, i); };
+      li.appendChild(cb); li.appendChild(sp); li.appendChild(x);
+      ul.appendChild(li);
+    });
+  }
+
+  function render(){
+    draw('tasks'); draw('groceries');
+    document.getElementById('dinnerShow').textContent = data.dinner || 'Nothing planned yet.';
+    document.getElementById('date').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  }
+  render();
+</script>
+</body>
+</html>
