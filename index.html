@@ -7,60 +7,77 @@
 <meta name='apple-mobile-web-app-title' content='Home Base'>
 <title>Home Base</title>
 <style>
-  body { margin:0; font-family:-apple-system,sans-serif; background:#f2f4f7; color:#1c1c1e; padding-bottom:90px; }
-  header { background:#3b6ef5; color:#fff; padding:50px 20px 16px; font-size:22px; font-weight:700; }
-  .page { display:none; padding:16px; }
+  body { margin:0; font-family:'Avenir Next','SF Pro Rounded',-apple-system,sans-serif; background:#f4f1fa; color:#231a33; padding-bottom:100px; }
+  header { background:linear-gradient(135deg,#4b2a8a,#2563a8); color:#fff; padding:56px 22px 24px; font-size:26px; font-weight:800; border-radius:0 0 30px 30px; box-shadow:0 6px 18px rgba(75,42,138,.25); }
+  .page { display:none; padding:18px 16px; }
   .page.active { display:block; }
-  .card { background:#fff; border-radius:14px; padding:14px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
-  h3 { margin:0 0 8px; }
+  .card { background:#fff; border-radius:20px; padding:16px; margin-bottom:16px; box-shadow:0 4px 14px rgba(75,42,138,.10); border-left:6px solid #5b2fa8; }
+  .c-green { border-left-color:#0e8a6b; }
+  .c-blue { border-left-color:#2563a8; }
+  .c-today { border-left-color:#0e8a6b; background:#f0faf6; }
+  h3 { margin:0 0 10px; color:#4b2a8a; font-size:18px; }
   .row { display:flex; gap:8px; margin-bottom:10px; }
-  input[type=text], input[type=number], select { flex:1; min-width:0; padding:10px; font-size:16px; border:1px solid #ccd; border-radius:10px; background:#fff; }
-  button { background:#3b6ef5; color:#fff; border:0; border-radius:10px; padding:10px 14px; font-size:16px; }
-  li { list-style:none; padding:10px 0; border-bottom:1px solid #eee; display:flex; align-items:center; gap:10px; }
-  ul { padding:0; margin:0; }
-  li.done span { text-decoration:line-through; color:#999; }
+  input[type=text], input[type=number], select { flex:1; min-width:0; padding:12px; font-size:16px; border:2px solid #ddd6ee; border-radius:14px; background:#fff; color:#231a33; }
+  input:focus, select:focus { outline:none; border-color:#5b2fa8; }
+  input[type=checkbox] { width:22px; height:22px; accent-color:#0e8a6b; }
+  button { background:#5b2fa8; color:#fff; border:0; border-radius:999px; padding:11px 20px; font-size:16px; font-weight:600; }
+  button.alt { background:#0e8a6b; }
+  button.small { background:#2563a8; padding:8px 14px; font-size:14px; }
+  a.wm { background:#2563a8; color:#fff; text-decoration:none; border-radius:999px; padding:6px 12px; font-size:13px; font-weight:600; }
+  li { list-style:none; padding:10px 0; border-bottom:1px solid #eee9f6; display:flex; align-items:center; gap:10px; }
+  ul { padding:0; margin:0 0 8px; }
+  li.done span { text-decoration:line-through; color:#a79cc0; }
   li span { flex:1; }
-  .x { background:none; color:#d33; padding:0 6px; }
+  .x { background:none; color:#9b8fb3; padding:0 8px; font-size:20px; }
   .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .stat { background:#f2f4f7; border-radius:10px; padding:10px; }
-  .stat small { color:#666; display:block; }
-  .bar { background:#e3e6ec; border-radius:8px; height:14px; overflow:hidden; margin:6px 0; }
-  .fill { background:#34c759; height:14px; }
-  .small { background:#888; padding:6px 10px; font-size:14px; }
-  .day { font-weight:700; margin-bottom:6px; }
-  .meal { color:#3b6ef5; margin-bottom:6px; }
-  nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:#fff; border-top:1px solid #ddd; padding-bottom:20px; }
-  nav button { flex:1; background:none; color:#666; border-radius:0; padding:12px 0; font-size:13px; }
-  nav button.on { color:#3b6ef5; font-weight:700; }
+  .stat { background:#efeafa; border-radius:16px; padding:12px; }
+  .stat small { color:#6b5f85; display:block; }
+  .stat b { font-size:20px; color:#4b2a8a; }
+  .bar { background:#e6e0f2; border-radius:10px; height:16px; overflow:hidden; margin:8px 0; }
+  .fill { background:linear-gradient(90deg,#0e8a6b,#2aa5a0); height:16px; border-radius:10px; }
+  .day { font-weight:800; font-size:18px; color:#4b2a8a; margin-bottom:8px; display:flex; align-items:center; gap:10px; }
+  .badge { background:#0e8a6b; color:#fff; border-radius:999px; font-size:12px; padding:3px 10px; font-weight:600; }
+  .sub { font-weight:700; color:#2563a8; margin:10px 0 4px; }
+  .plan { font-size:17px; margin-bottom:6px; }
+  .muted { color:#8a7fa3; }
+  nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:#fff; border-radius:26px 26px 0 0; box-shadow:0 -4px 16px rgba(75,42,138,.15); padding:8px 6px 22px; }
+  nav button { flex:1; background:none; color:#8a7fa3; border-radius:16px; padding:8px 0; font-size:11px; font-weight:600; }
+  nav button .ic { display:block; font-size:22px; margin-bottom:2px; }
+  nav button.on { color:#5b2fa8; background:#efeafa; }
 </style>
 </head>
 <body>
-<header id='title'>Today</header>
+<header id='title'>Home Base</header>
 
 <div class='page active' id='today'>
-  <div class='card'><h3 id='date'></h3><div id='snap'></div></div>
-  <div class='card'>
+  <div class='card'><h3 id='date'></h3><div class='grid' id='dash'></div></div>
+  <div class='card c-today' id='todayPlan'></div>
+  <div class='card c-blue'>
     <h3>Tasks for today</h3>
-    <div class='row'><input type='text' id='taskIn' placeholder='Add a task'><button onclick="addItem('tasks','taskIn')">Add</button></div>
+    <div class='row'><input type='text' id='taskIn' placeholder='Add a task'><button id='taskBtn'>Add</button></div>
     <ul id='tasksList'></ul>
   </div>
-  <div class='card'>
+  <div class='card c-green'>
     <h3>Dinner tonight</h3>
     <div id='dinnerShow'></div>
   </div>
 </div>
 
 <div class='page' id='groceries'>
-  <div class='card'>
-    <div class='row'><input type='text' id='grocIn' placeholder='Add a grocery item'><button onclick="addItem('groceries','grocIn')">Add</button></div>
+  <div class='card c-green'>
+    <div class='row'><input type='text' id='grocIn' placeholder='Add a grocery item'><button id='grocBtn' class='alt'>Add</button></div>
     <ul id='groceriesList'></ul>
-    <button class='small' onclick="clearDone('groceries')">Clear checked items</button>
+    <button class='small' id='grocClear'>Clear checked items</button>
   </div>
 </div>
 
 <div class='page' id='meals'>
   <div id='mealDays'></div>
-  <div class='card'><button class='small' onclick='clearMeals()'>Clear the whole week</button></div>
+  <div class='card'><button class='small' id='mealClear'>Clear the whole week</button></div>
+</div>
+
+<div class='page' id='week'>
+  <div id='weekDays'></div>
 </div>
 
 <div class='page' id='budget'>
@@ -68,17 +85,17 @@
     <h3 id='monthName'></h3>
     <div class='grid' id='summary'></div>
   </div>
-  <div class='card'>
+  <div class='card c-green'>
     <h3>Goals</h3>
     <div id='goals'></div>
   </div>
-  <div class='card'>
+  <div class='card c-blue'>
     <h3>Income this month</h3>
     <div class='row'>
       <select id='incSrc'><option>Me</option><option>Husband</option><option>Side business</option></select>
       <input type='number' id='incAmt' placeholder='Amount' inputmode='decimal'>
     </div>
-    <div class='row'><button onclick='addIncome()'>Add income</button></div>
+    <div class='row'><button id='incBtn'>Add income</button></div>
     <ul id='incomeList'></ul>
   </div>
   <div class='card'>
@@ -87,180 +104,234 @@
       <input type='text' id='billName' placeholder='Bill name'>
       <input type='number' id='billAmt' placeholder='Amount' inputmode='decimal'>
     </div>
-    <div class='row'><button onclick='addBill()'>Add bill</button></div>
+    <div class='row'><button id='billBtn'>Add bill</button></div>
     <ul id='billsList'></ul>
   </div>
-  <div class='card'>
+  <div class='card c-green'>
     <h3>My spending this month</h3>
     <div class='row'>
       <select id='spCat'><option>Groceries</option><option>Gas</option><option>House cleaner</option><option>Kids outings</option><option>Other</option></select>
       <input type='number' id='spAmt' placeholder='Amount' inputmode='decimal'>
     </div>
-    <div class='row'><button onclick='addSpend()'>Add spending</button></div>
+    <div class='row'><button id='spBtn' class='alt'>Add spending</button></div>
     <div id='spByCat'></div>
     <ul id='spendList'></ul>
   </div>
 </div>
 
-<nav>
-  <button class='on' onclick="show('today',this)">Today</button>
-  <button onclick="show('groceries',this)">Groceries</button>
-  <button onclick="show('meals',this)">Meals</button>
-  <button onclick="show('budget',this)">Budget</button>
+<nav id='nav'>
+  <button class='on' data-page='today' data-title='Home Base'><span class='ic'>&#127968;</span>Today</button>
+  <button data-page='groceries' data-title='Groceries'><span class='ic'>&#128722;</span>Groceries</button>
+  <button data-page='meals' data-title='Meals'><span class='ic'>&#127837;</span>Meals</button>
+  <button data-page='week' data-title='Week'><span class='ic'>&#128197;</span>Week</button>
+  <button data-page='budget' data-title='Budget'><span class='ic'>&#128176;</span>Budget</button>
 </nav>
 
 <script>
   var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var ORDER = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
   var data = JSON.parse(localStorage.getItem('homebase') || '{}');
   data.tasks = data.tasks || [];
   data.groceries = data.groceries || [];
-  data.dinner = data.dinner || '';
   data.income = data.income || [];
   data.bills = data.bills || [];
   data.spend = data.spend || [];
+  data.meals = data.meals || {};
+  data.week = data.week || {};
   data.goals = data.goals || [
     {name:'Pay off credit card', target:5000, saved:0},
     {name:'Doctor appointments', target:0, saved:0},
     {name:'Savings account', target:0, saved:0}
   ];
-  data.meals = data.meals || {};
   function save(){ localStorage.setItem('homebase', JSON.stringify(data)); }
 
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text !== undefined) e.textContent = text; return e; }
+  function btn(label, cls, fn){ var b = el('button', cls, label); b.onclick = fn; return b; }
+  function inp(ph, val){ var i = el('input'); i.type = 'text'; i.placeholder = ph; i.value = val || ''; return i; }
   function monthKey(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth()+1)).slice(-2); }
   function money(n){ return '$' + (Math.round(n*100)/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
-  function esc(s){ var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
   function sum(arr){ return arr.reduce(function(t,x){ return t + x.amount; }, 0); }
-
-  function show(id, btn){
-    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
-    document.getElementById(id).classList.add('active');
-    document.querySelectorAll('nav button').forEach(function(b){ b.classList.remove('on'); });
-    btn.classList.add('on');
-    document.getElementById('title').textContent = btn.textContent;
+  function wk(day){
+    if(!data.week[day]) data.week[day] = {plan:'', isWork:(day === 'Tuesday' || day === 'Thursday'), todos:[]};
+    return data.week[day];
+  }
+  function moneyLeft(){
+    var m = monthKey();
+    var inc = data.income.filter(function(x){ return x.month === m; });
+    var sp = data.spend.filter(function(x){ return x.month === m; });
+    return sum(inc) - sum(data.bills) - sum(sp);
   }
 
+  function showPage(id){
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+    $(id).classList.add('active');
+  }
+  document.querySelectorAll('nav button').forEach(function(b){
+    b.onclick = function(){
+      document.querySelectorAll('nav button').forEach(function(o){ o.classList.remove('on'); });
+      b.classList.add('on');
+      showPage(b.getAttribute('data-page'));
+      $('title').textContent = b.getAttribute('data-title');
+      window.scrollTo(0,0);
+    };
+  });
+
   function addItem(list, inputId){
-    var box = document.getElementById(inputId);
+    var box = $(inputId);
     var text = box.value.trim();
     if(!text) return;
     data[list].push({text:text, done:false});
     box.value = '';
     save(); render();
   }
-  function toggle(list, i){ data[list][i].done = !data[list][i].done; save(); render(); }
-  function remove(list, i){ data[list].splice(i,1); save(); render(); }
-  function clearDone(list){ data[list] = data[list].filter(function(x){ return !x.done; }); save(); render(); }
-
-  function saveMeal(day){
-    var name = document.getElementById('mn_' + day).value.trim();
-    var ing = document.getElementById('mi_' + day).value.trim();
-    data.meals[day] = {name:name, ingredients:ing};
-    save(); render();
-  }
-  function sendToGroceries(day){
-    var m = data.meals[day];
-    if(!m || !m.ingredients) return;
-    m.ingredients.split(',').forEach(function(item){
-      item = item.trim();
-      if(item) data.groceries.push({text:item, done:false});
-    });
-    save(); render();
-    alert('Added to your grocery list.');
-  }
-  function clearMeals(){
-    if(!confirm('Clear all meals for the week?')) return;
-    data.meals = {}; save(); render();
-  }
-
-  function addIncome(){
-    var amt = parseFloat(document.getElementById('incAmt').value);
-    if(!amt) return;
-    data.income.push({source:document.getElementById('incSrc').value, amount:amt, month:monthKey()});
-    document.getElementById('incAmt').value = '';
-    save(); render();
-  }
-  function addBill(){
-    var name = document.getElementById('billName').value.trim();
-    var amt = parseFloat(document.getElementById('billAmt').value);
-    if(!name || !amt) return;
-    data.bills.push({name:name, amount:amt});
-    document.getElementById('billName').value = '';
-    document.getElementById('billAmt').value = '';
-    save(); render();
-  }
-  function addSpend(){
-    var amt = parseFloat(document.getElementById('spAmt').value);
-    if(!amt) return;
-    data.spend.push({cat:document.getElementById('spCat').value, amount:amt, month:monthKey()});
-    document.getElementById('spAmt').value = '';
-    save(); render();
-  }
-  function removeAt(list, i){ data[list].splice(i,1); save(); render(); }
-
-  function goalPay(i){
-    var v = parseFloat(prompt('How much did you put toward ' + data.goals[i].name + '?'));
-    if(!v) return;
-    data.goals[i].saved += v; save(); render();
-  }
-  function goalTarget(i){
-    var v = parseFloat(prompt('Target amount for ' + data.goals[i].name + '?'));
-    if(isNaN(v)) return;
-    data.goals[i].target = v; save(); render();
-  }
-
-  function draw(list){
-    var ul = document.getElementById(list + 'List');
+  function drawList(list){
+    var ul = $(list + 'List');
     ul.innerHTML = '';
     data[list].forEach(function(item, i){
-      var li = document.createElement('li');
-      if(item.done) li.className = 'done';
-      var cb = document.createElement('input');
-      cb.type = 'checkbox'; cb.checked = item.done;
-      cb.onchange = function(){ toggle(list, i); };
-      var sp = document.createElement('span'); sp.textContent = item.text;
-      var x = document.createElement('button'); x.className='x'; x.textContent='x';
-      x.onclick = function(){ remove(list, i); };
-      li.appendChild(cb); li.appendChild(sp); li.appendChild(x);
+      var li = el('li', item.done ? 'done' : '');
+      var cb = el('input'); cb.type = 'checkbox'; cb.checked = item.done;
+      cb.onchange = function(){ item.done = !item.done; save(); render(); };
+      li.appendChild(cb); li.appendChild(el('span', '', item.text));
+      if(list === 'groceries'){
+        var a = el('a', 'wm', 'Walmart');
+        a.href = 'https://www.walmart.com/search?q=' + encodeURIComponent(item.text);
+        li.appendChild(a);
+      }
+      li.appendChild(btn(String.fromCharCode(215), 'x', function(){ data[list].splice(i,1); save(); render(); }));
       ul.appendChild(li);
+    });
+  }
+
+  function todoList(day){
+    var d = wk(day);
+    var ul = el('ul');
+    d.todos.forEach(function(t, i){
+      var li = el('li', t.done ? 'done' : '');
+      var cb = el('input'); cb.type = 'checkbox'; cb.checked = t.done;
+      cb.onchange = function(){ t.done = !t.done; save(); render(); };
+      var x = btn(String.fromCharCode(215), 'x', function(){ d.todos.splice(i,1); save(); render(); });
+      li.appendChild(cb); li.appendChild(el('span', '', t.text)); li.appendChild(x);
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  function stat(label, value, subtext){
+    var s = el('div', 'stat');
+    s.appendChild(el('small', '', label));
+    s.appendChild(el('b', '', value));
+    if(subtext) s.appendChild(el('small', '', subtext));
+    return s;
+  }
+
+  function drawDash(){
+    var today = DAYS[new Date().getDay()];
+    var d = wk(today);
+    var tasksLeft = data.tasks.filter(function(x){ return !x.done; }).length;
+    var grocLeft = data.groceries.filter(function(x){ return !x.done; }).length;
+    var workLeft = d.todos.filter(function(x){ return !x.done; }).length;
+    var meal = data.meals[today];
+    var box = $('dash'); box.innerHTML = '';
+    box.appendChild(stat('Tasks left', String(tasksLeft)));
+    box.appendChild(stat('Groceries to buy', String(grocLeft)));
+    box.appendChild(stat('Left this month', money(moneyLeft())));
+    if(d.isWork) box.appendChild(stat('Work to-dos left', String(workLeft)));
+    else box.appendChild(stat('Dinner tonight', (meal && meal.name) ? meal.name : 'Not set'));
+  }
+
+  function drawToday(){
+    var today = DAYS[new Date().getDay()];
+    var d = wk(today);
+    var box = $('todayPlan');
+    box.innerHTML = '';
+    box.appendChild(el('h3', '', 'Plan for today'));
+    box.appendChild(el('div', 'plan' + (d.plan ? '' : ' muted'), d.plan || 'Nothing planned with the kids yet. Add it on the Week tab.'));
+    if(d.isWork){
+      box.appendChild(el('div', 'sub', 'Work to-do'));
+      box.appendChild(todoList(today));
+      if(!d.todos.length) box.appendChild(el('div', 'muted', 'No work tasks yet. Add them on the Week tab.'));
+    }
+    var m = data.meals[today];
+    $('dinnerShow').textContent = (m && m.name) ? m.name : 'Nothing planned yet. Add it on the Meals tab.';
+  }
+
+  function drawMeals(){
+    var box = $('mealDays');
+    box.innerHTML = '';
+    ORDER.forEach(function(day){
+      var m = data.meals[day] || {name:'', ingredients:''};
+      var card = el('div', 'card c-green');
+      card.appendChild(el('div', 'day', day));
+      var n = inp('Dinner', m.name);
+      var g = inp('Ingredients, separated by commas', m.ingredients);
+      var r1 = el('div', 'row'); r1.appendChild(n);
+      var r2 = el('div', 'row'); r2.appendChild(g);
+      var r3 = el('div', 'row');
+      function saveMeal(){ data.meals[day] = {name:n.value.trim(), ingredients:g.value.trim()}; save(); }
+      r3.appendChild(btn('Save', '', function(){ saveMeal(); render(); }));
+      r3.appendChild(btn('Add to groceries', 'alt', function(){
+        saveMeal();
+        g.value.split(',').forEach(function(item){
+          item = item.trim();
+          if(item) data.groceries.push({text:item, done:false});
+        });
+        save(); render();
+      }));
+      card.appendChild(r1); card.appendChild(r2); card.appendChild(r3);
+      box.appendChild(card);
+    });
+  }
+
+  function drawWeek(){
+    var box = $('weekDays');
+    box.innerHTML = '';
+    var today = DAYS[new Date().getDay()];
+    ORDER.forEach(function(day){
+      var d = wk(day);
+      var card = el('div', 'card' + (day === today ? ' c-today' : ' c-blue'));
+      var head = el('div', 'day', day);
+      if(day === today) head.appendChild(el('span', 'badge', 'Today'));
+      if(d.isWork) head.appendChild(el('span', 'badge', 'Work day'));
+      card.appendChild(head);
+
+      var plan = inp('Plan with the kids (story time, park...)', d.plan);
+      var r1 = el('div', 'row'); r1.appendChild(plan);
+      r1.appendChild(btn('Save', '', function(){ d.plan = plan.value.trim(); save(); render(); }));
+      card.appendChild(r1);
+
+      var r2 = el('div', 'row');
+      r2.appendChild(btn(d.isWork ? 'Not a work day' : 'Make it a work day', 'small', function(){ d.isWork = !d.isWork; save(); render(); }));
+      card.appendChild(r2);
+
+      if(d.isWork){
+        card.appendChild(el('div', 'sub', 'Work to-do'));
+        card.appendChild(todoList(day));
+        var t = inp('Add a work task', '');
+        var r3 = el('div', 'row'); r3.appendChild(t);
+        r3.appendChild(btn('Add', 'alt', function(){
+          var v = t.value.trim(); if(!v) return;
+          d.todos.push({text:v, done:false}); save(); render();
+        }));
+        card.appendChild(r3);
+      }
+      box.appendChild(card);
     });
   }
 
   function drawMoney(listName, ulId, labelFn, onlyMonth){
-    var ul = document.getElementById(ulId);
+    var ul = $(ulId);
     ul.innerHTML = '';
     data[listName].forEach(function(item, i){
       if(onlyMonth && item.month !== monthKey()) return;
-      var li = document.createElement('li');
-      var sp = document.createElement('span'); sp.textContent = labelFn(item) + '  ' + money(item.amount);
-      var x = document.createElement('button'); x.className='x'; x.textContent='x';
-      x.onclick = function(){ removeAt(listName, i); };
-      li.appendChild(sp); li.appendChild(x);
+      var li = el('li');
+      li.appendChild(el('span', '', labelFn(item) + '  ' + money(item.amount)));
+      li.appendChild(btn(String.fromCharCode(215), 'x', function(){ data[listName].splice(i,1); save(); render(); }));
       ul.appendChild(li);
     });
   }
 
-  function drawMeals(){
-    var order = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-    var html = '';
-    order.forEach(function(day){
-      var m = data.meals[day] || {name:'', ingredients:''};
-      html += '<div class="card"><div class="day">' + day + '</div>' +
-        '<div class="meal">' + (m.name ? esc(m.name) : 'Nothing planned') + '</div>' +
-        '<div class="row"><input type="text" id="mn_' + day + '" placeholder="Dinner" value="' + esc(m.name).replace(/"/g,'&quot;') + '"></div>' +
-        '<div class="row"><input type="text" id="mi_' + day + '" placeholder="Ingredients, separated by commas" value="' + esc(m.ingredients).replace(/"/g,'&quot;') + '"></div>' +
-        '<div class="row"><button onclick="saveMeal(\'' + day + '\')">Save</button>' +
-        '<button class="small" onclick="sendToGroceries(\'' + day + '\')">Add ingredients to groceries</button></div></div>';
-    });
-    document.getElementById('mealDays').innerHTML = html;
-  }
-
-  function render(){
-    draw('tasks'); draw('groceries');
-    var today = DAYS[new Date().getDay()];
-    var tm = data.meals[today];
-    document.getElementById('dinnerShow').textContent = (tm && tm.name) ? tm.name : 'Nothing planned yet. Add it on the Meals tab.';
-    document.getElementById('date').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
-
+  function drawBudget(){
     var m = monthKey();
     var inc = data.income.filter(function(x){ return x.month === m; });
     var sp = data.spend.filter(function(x){ return x.month === m; });
@@ -270,35 +341,70 @@
     var left = totalIn - totalBills - totalSp;
     var pct = hubIn > 0 ? Math.round(totalBills / hubIn * 100) + '% of his pay' : 'add his pay';
 
-    document.getElementById('monthName').textContent = new Date().toLocaleDateString(undefined,{month:'long',year:'numeric'});
-    document.getElementById('summary').innerHTML =
-      '<div class="stat"><small>Income in</small><b>' + money(totalIn) + '</b></div>' +
-      '<div class="stat"><small>Bills</small><b>' + money(totalBills) + '</b><small>' + pct + '</small></div>' +
-      '<div class="stat"><small>My spending</small><b>' + money(totalSp) + '</b><small>of my ' + money(meIn) + '</small></div>' +
-      '<div class="stat"><small>Left over</small><b>' + money(left) + '</b></div>';
-    document.getElementById('snap').innerHTML = 'Left over this month: <b>' + money(left) + '</b>';
+    $('monthName').textContent = new Date().toLocaleDateString(undefined,{month:'long',year:'numeric'});
+    var s = $('summary'); s.innerHTML = '';
+    s.appendChild(stat('Income in', money(totalIn)));
+    s.appendChild(stat('Bills', money(totalBills), pct));
+    s.appendChild(stat('My spending', money(totalSp), 'of my ' + money(meIn)));
+    s.appendChild(stat('Left over', money(left)));
 
     var cats = {};
     sp.forEach(function(x){ cats[x.cat] = (cats[x.cat] || 0) + x.amount; });
-    var catHtml = '';
-    Object.keys(cats).forEach(function(c){ catHtml += '<div>' + esc(c) + ': <b>' + money(cats[c]) + '</b></div>'; });
-    document.getElementById('spByCat').innerHTML = catHtml;
+    var c = $('spByCat'); c.innerHTML = '';
+    Object.keys(cats).forEach(function(k){ c.appendChild(el('div', '', k + ': ' + money(cats[k]))); });
 
-    var g = '';
+    var gBox = $('goals'); gBox.innerHTML = '';
     data.goals.forEach(function(goal, i){
       var p = goal.target > 0 ? Math.min(100, Math.round(goal.saved / goal.target * 100)) : 0;
-      g += '<div style="margin-bottom:14px"><b>' + esc(goal.name) + '</b><div class="bar"><div class="fill" style="width:' + p + '%"></div></div>' +
-        money(goal.saved) + ' of ' + (goal.target > 0 ? money(goal.target) : 'no target yet') + ' (' + p + '%)<br><br>' +
-        '<button class="small" onclick="goalPay(' + i + ')">Add payment</button> ' +
-        '<button class="small" onclick="goalTarget(' + i + ')">Set target</button></div>';
+      var wrap = el('div'); wrap.style.marginBottom = '16px';
+      wrap.appendChild(el('b', '', goal.name));
+      var bar = el('div', 'bar'); var fill = el('div', 'fill'); fill.style.width = p + '%'; bar.appendChild(fill);
+      wrap.appendChild(bar);
+      wrap.appendChild(el('div', '', money(goal.saved) + ' of ' + (goal.target > 0 ? money(goal.target) : 'no target yet') + ' (' + p + '%)'));
+      var r = el('div', 'row'); r.style.marginTop = '8px';
+      r.appendChild(btn('Add payment', 'small', function(){
+        var v = parseFloat(prompt('How much did you put toward ' + goal.name + '?'));
+        if(!v) return; goal.saved += v; save(); render();
+      }));
+      r.appendChild(btn('Set target', 'small', function(){
+        var v = parseFloat(prompt('Target amount for ' + goal.name + '?'));
+        if(isNaN(v)) return; goal.target = v; save(); render();
+      }));
+      wrap.appendChild(r);
+      gBox.appendChild(wrap);
     });
-    document.getElementById('goals').innerHTML = g;
 
     drawMoney('income','incomeList',function(x){ return x.source; }, true);
     drawMoney('bills','billsList',function(x){ return x.name; }, false);
     drawMoney('spend','spendList',function(x){ return x.cat; }, true);
-    drawMeals();
   }
+
+  function render(){
+    drawList('tasks'); drawList('groceries');
+    $('date').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+    drawDash(); drawToday(); drawMeals(); drawWeek(); drawBudget();
+  }
+
+  $('taskBtn').onclick = function(){ addItem('tasks','taskIn'); };
+  $('grocBtn').onclick = function(){ addItem('groceries','grocIn'); };
+  $('grocClear').onclick = function(){ data.groceries = data.groceries.filter(function(x){ return !x.done; }); save(); render(); };
+  $('mealClear').onclick = function(){ if(confirm('Clear all meals for the week?')){ data.meals = {}; save(); render(); } };
+  $('incBtn').onclick = function(){
+    var amt = parseFloat($('incAmt').value); if(!amt) return;
+    data.income.push({source:$('incSrc').value, amount:amt, month:monthKey()});
+    $('incAmt').value = ''; save(); render();
+  };
+  $('billBtn').onclick = function(){
+    var name = $('billName').value.trim(); var amt = parseFloat($('billAmt').value);
+    if(!name || !amt) return;
+    data.bills.push({name:name, amount:amt});
+    $('billName').value = ''; $('billAmt').value = ''; save(); render();
+  };
+  $('spBtn').onclick = function(){
+    var amt = parseFloat($('spAmt').value); if(!amt) return;
+    data.spend.push({cat:$('spCat').value, amount:amt, month:monthKey()});
+    $('spAmt').value = ''; save(); render();
+  };
   render();
 </script>
 </body>
