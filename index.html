@@ -917,6 +917,99 @@
   new MutationObserver(function(){ if(box.parentNode !== page) page.appendChild(box); }).observe(page,{childList:true});
   draw();
 })();
+</script><script>
+(function(){
+  var h = data.health;
+  h.goals = h.goals || [];
+  h.goals.forEach(function(g){
+    if(!g.log){
+      g.log = {};
+      if(g.done) g.log[todayStr()] = g.done;
+      g.monthly = g.target || 0;
+      g.daily = 0;
+    }
+    g.weekly = g.weekly || 0;
+  });
+  var page = $('health'), box = el('div','card c-blue');
+  function round(n){ return Math.round(n * 100) / 100; }
+  function monthTotal(g){
+    var m = monthKey(), t = 0;
+    Object.keys(g.log).forEach(function(k){ if(k.slice(0,7) === m) t += g.log[k]; });
+    return round(t);
+  }
+  function weekTotal(g){
+    var back = (new Date().getDay() + 6) % 7, t = 0;
+    Object.keys(g.log).forEach(function(k){
+      var n = daysUntil(k);
+      if(n <= -back + 6 && n >= -back) t += g.log[k];
+    });
+    return round(t);
+  }
+  function bar(done, target){
+    var b = el('div','bar'), f = el('div','fill');
+    f.style.width = Math.min(100, Math.round(done / target * 100)) + '%';
+    b.appendChild(f);
+    return b;
+  }
+  function numField(hint){
+    var i = el('input'); i.type = 'number'; i.inputMode = 'decimal'; i.placeholder = hint;
+    return i;
+  }
+  function draw(){
+    box.innerHTML = '';
+    box.appendChild(el('h3','','Fitness goals'));
+    var now = new Date();
+    var monthLeft = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate() - now.getDate() + 1;
+    var weekLeft = 7 - ((now.getDay() + 6) % 7);
+    h.goals.forEach(function(g, i){
+      var today = g.log[todayStr()] || 0, week = weekTotal(g), month = monthTotal(g);
+      box.appendChild(el('b','',g.name));
+      if(g.daily > 0){
+        box.appendChild(el('div','muted','Today: ' + today + ' of ' + g.daily));
+        box.appendChild(bar(today, g.daily));
+      }
+      if(g.weekly > 0){
+        box.appendChild(el('div','muted','This week: ' + week + ' of ' + g.weekly));
+        box.appendChild(bar(week, g.weekly));
+        var needW = round((g.weekly - week) / weekLeft);
+        box.appendChild(el('div','plan', needW > 0 ? 'About ' + needW + ' per day to finish the week' : 'Weekly goal done!'));
+      }
+      if(g.monthly > 0){
+        box.appendChild(el('div','muted','This month: ' + month + ' of ' + g.monthly));
+        box.appendChild(bar(month, g.monthly));
+        var needM = round((g.monthly - month) / monthLeft);
+        box.appendChild(el('div','plan', needM > 0 ? 'About ' + needM + ' per day to finish the month' : 'Monthly goal done!'));
+      }
+      var amt = numField('Add progress');
+      var r = el('div','row'); r.appendChild(amt);
+      r.appendChild(btn('Add','alt',function(){
+        var v = parseFloat(amt.value); if(!v) return;
+        g.log[todayStr()] = round((g.log[todayStr()] || 0) + v); save(); draw();
+      }));
+      r.appendChild(btn('Undo today','small',function(){ delete g.log[todayStr()]; save(); draw(); }));
+      r.appendChild(xbtn(function(){
+        if(confirm('Delete this goal?')){ h.goals.splice(i,1); save(); draw(); }
+      }));
+      box.appendChild(r);
+    });
+    var name = inp('New goal (Walk, miles)','');
+    var daily = numField('Daily target (optional)');
+    var weekly = numField('Weekly target (optional)');
+    var monthly = numField('Monthly target (optional)');
+    var r1 = el('div','row'); r1.appendChild(name);
+    var r2 = el('div','row'); r2.appendChild(daily); r2.appendChild(weekly);
+    var r3 = el('div','row'); r3.appendChild(monthly);
+    r3.appendChild(btn('Add goal','',function(){
+      var d = parseFloat(daily.value) || 0, w = parseFloat(weekly.value) || 0, m = parseFloat(monthly.value) || 0;
+      if(!name.value.trim() || (!d && !w && !m)) return;
+      h.goals.push({name:name.value.trim(), daily:d, weekly:w, monthly:m, log:{}}); save(); draw();
+    }));
+    box.appendChild(r1); box.appendChild(r2); box.appendChild(r3);
+  }
+  page.appendChild(box);
+  new MutationObserver(function(){ if(box.parentNode !== page) page.appendChild(box); }).observe(page,{childList:true});
+  draw();
+})();
 </script>
 </body>
 </html>
