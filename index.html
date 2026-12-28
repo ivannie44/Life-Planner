@@ -661,6 +661,31 @@
   };
   render();
 })();
-</script>
+</script> <script>
+(function(){
+  function card(title){ var c = el('div','card c-blue'); c.appendChild(el('h3','',title)); return c; }
+  function row(parent, items){ var r = el('div','row'); items.forEach(function(x){ r.appendChild(x); }); parent.appendChild(r); }
+  function field(type, hint){ var i = el('input'); i.type = type; i.placeholder = hint; return i; }
+  data.appts = data.appts || [];
+
+  var box = card('Appointments');
+  var name = field('text','Appointment'), date = field('date',''), cost = field('number','Expected cost');
+  var total = el('div','sub'), list = el('ul');
+  row(box,[name]); row(box,[date,cost]);
+  row(box,[btn('Add appointment','',function(){
+    if(!name.value.trim() || !date.value) return;
+    data.appts.push({name:name.value.trim(), date:date.value, cost:parseFloat(cost.value) || 0});
+    name.value = date.value = cost.value = '';
+    save(); render();
+  })]);
+  box.appendChild(total); box.appendChild(list);
+  $('plan').insertBefore(box, $('plan').querySelector('details'));
+
+  var oldComing = drawComing;
+  drawComing = function(){
+    oldComing();
+    list.innerHTML = '';
+    var sum = 0;
+    data.appts.sort(function(a,b){ return a.date
 </body>
 </html>
