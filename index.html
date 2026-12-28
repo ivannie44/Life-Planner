@@ -811,6 +811,65 @@
   };
   render();
 })();
+</script><script>
+(function(){
+  data.appts = data.appts || [];
+  var view = new Date(); view.setDate(1);
+  var picked = todayStr();
+  var box = el('div','card');
+  $('week').insertBefore(box, $('week').firstChild);
+  function two(n){ return ('0' + n).slice(-2); }
+  function itemsOn(date){
+    var p = date.split('-'), day = +p[2];
+    var last = new Date(+p[0], +p[1], 0).getDate();
+    var out = [];
+    data.appts.forEach(function(a){ if(a.date === date) out.push(a.name); });
+    data.events.forEach(function(e){ if(e.date === date) out.push(e.name); });
+    data.bills.forEach(function(b){
+      if(b.dueDay && Math.min(b.dueDay,last) === day) out.push(b.name + ' due');
+    });
+    return out;
+  }
+  function draw(){
+    box.innerHTML = '';
+    var y = view.getFullYear(), m = view.getMonth();
+    var top = el('div','row');
+    top.style.justifyContent = 'space-between';
+    top.appendChild(btn('<','small',function(){ view.setMonth(m-1); draw(); }));
+    top.appendChild(el('h3','',view.toLocaleDateString(undefined,{month:'long',year:'numeric'})));
+    top.appendChild(btn('>','small',function(){ view.setMonth(m+1); draw(); }));
+    box.appendChild(top);
+    var grid = el('div');
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center';
+    ['S','M','T','W','T','F','S'].forEach(function(d){ grid.appendChild(el('b','',d)); });
+    for(var i = 0; i < new Date(y,m,1).getDay(); i++) grid.appendChild(el('div'));
+    var last = new Date(y,m+1,0).getDate();
+    for(var d = 1; d <= last; d++){
+      (function(date, d){
+        var cell = btn(d + (itemsOn(date).length ? ' •' : ''),'',function(){ picked = date; draw(); });
+        cell.style.cssText = 'padding:10px 0;border-radius:10px;font-size:14px';
+        cell.style.background = date === picked ? '#5b2fa8' : (date === todayStr() ? '#0e8a6b' : '#efeafa');
+        cell.style.color = (date === picked || date === todayStr()) ? '#fff' : '#231a33';
+        grid.appendChild(cell);
+      })(y + '-' + two(m+1) + '-' + two(d), d);
+    }
+    box.appendChild(grid);
+    box.appendChild(el('div','sub',picked));
+    var found = itemsOn(picked);
+    if(!found.length) box.appendChild(el('div','muted','Nothing planned.'));
+    found.forEach(function(t){ box.appendChild(el('div','plan',t)); });
+    var input = inp('Add a plan for this day',''), r = el('div','row');
+    r.appendChild(input);
+    r.appendChild(btn('Add','alt',function(){
+      var v = input.value.trim(); if(!v) return;
+      data.appts.push({name:v, date:picked, cost:0}); save(); render();
+    }));
+    box.appendChild(r);
+  }
+  var before = drawComing;
+  drawComing = function(){ before(); draw(); };
+  render();
+})();
 </script>
 </body>
 </html>
