@@ -1010,6 +1010,85 @@
   new MutationObserver(function(){ if(box.parentNode !== page) page.appendChild(box); }).observe(page,{childList:true});
   draw();
 })();
+</script> <script>
+(function(){
+  if($('health')) return;
+  var me = document.currentScript;
+  var h = data.health = data.health || {};
+  h.days = h.days || {}; h.habits = h.habits || []; h.saved = h.saved || {};
+  var page = el('div','page'); page.id = 'health';
+  document.body.insertBefore(page, $('nav'));
+  var tab = btn('','',function(){
+    document.querySelectorAll('nav button').forEach(function(b){ b.classList.remove('on'); });
+    tab.classList.add('on'); showPage('health'); $('title').textContent = 'Health'; window.scrollTo(0,0);
+  });
+  tab.innerHTML = "<span class='ic'>&#128154;</span>Health";
+  $('nav').appendChild(tab);
+
+  function card(title){ var c = el('div','card c-green'); c.appendChild(el('h3','',title)); page.appendChild(c); return c; }
+  function row(c, items){ var r = el('div','row'); items.forEach(function(x){ r.appendChild(x); }); c.appendChild(r); }
+  function num(hint){ var i = el('input'); i.type = 'number'; i.placeholder = hint; i.inputMode = 'decimal'; return i; }
+  function keep(){ save(); draw(); }
+  function draw(){
+    var d = h.days[todayStr()] = h.days[todayStr()] || {water:0, done:{}, foods:[], moves:[]};
+    page.innerHTML = '';
+    var w = card('Water');
+    w.appendChild(el('div','plan',d.water + ' glasses today'));
+    row(w,[btn('+ 1 glass','alt',function(){ d.water++; keep(); }), btn('Undo','small',function(){ d.water = Math.max(0,d.water-1); keep(); })]);
+
+    var hb = card('Daily habits');
+    h.habits.forEach(function(name, i){
+      var cb = el('input'); cb.type = 'checkbox'; cb.checked = !!d.done[name];
+      cb.onchange = function(){ d.done[name] = cb.checked; keep(); };
+      row(hb,[cb, el('div','plan',name), xbtn(function(){ h.habits.splice(i,1); keep(); })]);
+    });
+    var habit = inp('New habit','');
+    row(hb,[habit, btn('Add','alt',function(){ if(habit.value.trim()){ h.habits.push(habit.value.trim()); keep(); } })]);
+
+    var mv = card('Workouts');
+    d.moves.forEach(function(m, i){ row(mv,[el('div','plan',m), xbtn(function(){ d.moves.splice(i,1); keep(); })]); });
+    var move = inp('Walk, 30 minutes','');
+    row(mv,[move, btn('Log','alt',function(){ if(move.value.trim()){ d.moves.push(move.value.trim()); keep(); } })]);
+
+    var f = card('Food today'), t = {cal:0, p:0, c:0, f:0};
+    d.foods.forEach(function(x){ t.cal += x.cal; t.p += x.p; t.c += x.c; t.f += x.f; });
+    var grid = el('div','grid');
+    grid.appendChild(stat('Calories', String(Math.round(t.cal))));
+    grid.appendChild(stat('Protein', Math.round(t.p) + ' g'));
+    grid.appendChild(stat('Carbs', Math.round(t.c) + ' g'));
+    grid.appendChild(stat('Fat', Math.round(t.f) + ' g'));
+    f.appendChild(grid);
+    d.foods.forEach(function(x, i){ row(f,[el('div','plan',x.name + ', ' + x.cal + ' cal'), xbtn(function(){ d.foods.splice(i,1); keep(); })]); });
+    var name = inp('Food',''), cal = num('Calories'), p = num('Protein g'), c = num('Carbs g'), fat = num('Fat g');
+    var pick = el('select');
+    pick.appendChild(el('option','','Pick a saved food'));
+    Object.keys(h.saved).forEach(function(k){ pick.appendChild(el('option','',k)); });
+    pick.onchange = function(){
+      var x = h.saved[pick.value]; if(!x) return;
+      name.value = x.name; cal.value = x.cal; p.value = x.p; c.value = x.c; fat.value = x.f;
+    };
+    row(f,[pick]); row(f,[name]); row(f,[cal,p]); row(f,[c,fat]);
+    row(f,[btn('Add food','',function(){
+      if(!name.value.trim()) return;
+      var x = {name:name.value.trim(), cal:+cal.value || 0, p:+p.value || 0, c:+c.value || 0, f:+fat.value || 0};
+      d.foods.push(x); h.saved[x.name] = x; keep();
+    })]);
+  }
+  draw();
+
+  var found = {};
+  document.querySelectorAll('script').forEach(function(s){
+    if(s === me) return;
+    if(s.textContent.indexOf("'Period tracker'") > -1) found.period = s.textContent;
+    if(s.textContent.indexOf("'Fitness goals'") > -1) found.goals = s.textContent;
+  });
+  [found.period, found.goals].forEach(function(code){
+    if(!code) return;
+    var again = document.createElement('script');
+    again.textContent = code;
+    document.body.appendChild(again);
+  });
+})();
 </script>
 </body>
 </html>
