@@ -777,6 +777,40 @@
   }
   draw();
 })();
+</script> <script>
+(function(){
+  data.someday = data.someday || [];
+  var box = el('div','card c-green');
+  box.appendChild(el('h3','','Someday'));
+  var input = inp('Clean the basement',''), r = el('div','row'), list = el('ul');
+  r.appendChild(input);
+  r.appendChild(btn('Add','alt',function(){
+    var v = input.value.trim(); if(!v) return;
+    data.someday.push(v); input.value = ''; save(); render();
+  }));
+  box.appendChild(r); box.appendChild(list);
+  $('plan').insertBefore(box, $('plan').querySelector('details'));
+
+  var older = drawComing;
+  drawComing = function(){
+    older();
+    list.innerHTML = '';
+    data.someday.forEach(function(text, i){
+      var li = el('li');
+      li.appendChild(el('span','',text));
+      li.appendChild(btn('Do today','small',function(){
+        data.tasks.push({text:text, done:false});
+        data.someday.splice(i,1); save(); render();
+      }));
+      li.appendChild(xbtn(function(){ data.someday.splice(i,1); save(); render(); }));
+      list.appendChild(li);
+      var none = $('coming').querySelector('.muted');
+      if(none) none.remove();
+      $('coming').appendChild(el('div','plan','Someday: ' + text));
+    });
+  };
+  render();
+})();
 </script>
 </body>
 </html>
