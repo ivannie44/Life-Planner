@@ -687,5 +687,51 @@
     list.innerHTML = '';
     var sum = 0;
     data.appts.sort(function(a,b){ return a.date
+      <script>
+(function(){
+  var page = $('today'), editing = false, blocks = {};
+  var names = {dash:'Dashboard', todayChores:'Chores', todayPlan:'Plan', taskIn:'Tasks', dinnerShow:'Dinner', coming:'Coming up'};
+  Object.keys(names).forEach(function(id){
+    var b = $(id);
+    while(b.parentNode !== page) b = b.parentNode;
+    blocks[id] = b;
+  });
+  var order = (data.layout || []).filter(function(k){ return blocks[k]; });
+  Array.prototype.forEach.call(page.children, function(child){
+    Object.keys(blocks).forEach(function(k){
+      if(blocks[k] === child && order.indexOf(k) === -1) order.push(k);
+    });
+  });
+  data.hidden = data.hidden || {};
+  var toggle = btn('Edit home screen','small',function(){ editing = !editing; draw(); });
+
+  function move(i, step){
+    var j = i + step;
+    if(j < 0 || j >= order.length) return;
+    var k = order[i]; order[i] = order[j]; order[j] = k;
+    data.layout = order; save(); draw();
+  }
+  function draw(){
+    page.querySelectorAll('.tools').forEach(function(t){ t.remove(); });
+    order.forEach(function(k, i){
+      var b = blocks[k];
+      if(editing){
+        var t = el('div','row tools');
+        t.appendChild(el('b','',names[k]));
+        t.appendChild(btn('Up','small',function(){ move(i,-1); }));
+        t.appendChild(btn('Down','small',function(){ move(i,1); }));
+        t.appendChild(btn(data.hidden[k] ? 'Show' : 'Hide','small',function(){ data.hidden[k] = !data.hidden[k]; save(); draw(); }));
+        page.appendChild(t);
+      }
+      page.appendChild(b);
+      b.style.display = (!editing && data.hidden[k]) ? 'none' : '';
+      b.style.opacity = (editing && data.hidden[k]) ? '0.4' : '';
+    });
+    toggle.textContent = editing ? 'Done editing' : 'Edit home screen';
+    page.appendChild(toggle);
+  }
+  draw();
+})();
+</script>
 </body>
 </html>
