@@ -870,6 +870,53 @@
   drawComing = function(){ before(); draw(); };
   render();
 })();
+</script><script>
+(function(){
+  data.periods = data.periods || [];
+  var page = $('health'), box = el('div','card');
+  function plus(s, n){
+    var p = s.split('-'), d = new Date(+p[0], +p[1]-1, +p[2] + n);
+    return d.getFullYear() + '-' + ('0' + (d.getMonth()+1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function nice(s){
+    var p = s.split('-');
+    return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  }
+  function draw(){
+    box.innerHTML = '';
+    box.appendChild(el('h3','','Period tracker'));
+    var list = data.periods.sort();
+    var gaps = [];
+    for(var i = 1; i < list.length; i++){
+      var g = daysUntil(list[i]) - daysUntil(list[i-1]);
+      if(g >= 15 && g <= 60) gaps.push(g);
+    }
+    gaps = gaps.slice(-6);
+    var cycle = gaps.length ? Math.round(gaps.reduce(function(a,b){ return a+b; },0) / gaps.length) : 28;
+    if(list.length){
+      var next = plus(list[list.length-1], cycle), ov = plus(next, -14);
+      box.appendChild(el('div','plan','Next period: about ' + nice(next)));
+      box.appendChild(el('div','plan','Ovulation: about ' + nice(ov)));
+      box.appendChild(el('div','plan','Fertile window: ' + nice(plus(ov,-5)) + ' to ' + nice(plus(ov,1))));
+      box.appendChild(el('div','muted','Based on a ' + cycle + '-day cycle. Estimates only, not for birth control.'));
+    }
+    var date = el('input'); date.type = 'date';
+    var r = el('div','row'); r.appendChild(date);
+    r.appendChild(btn('Log start date','',function(){
+      if(date.value && list.indexOf(date.value) === -1){ list.push(date.value); save(); draw(); }
+    }));
+    box.appendChild(r);
+    list.slice(-4).reverse().forEach(function(s){
+      var line = el('div','row');
+      line.appendChild(el('div','plan',nice(s)));
+      line.appendChild(xbtn(function(){ list.splice(list.indexOf(s),1); save(); draw(); }));
+      box.appendChild(line);
+    });
+  }
+  page.appendChild(box);
+  new MutationObserver(function(){ if(box.parentNode !== page) page.appendChild(box); }).observe(page,{childList:true});
+  draw();
+})();
 </script>
 </body>
 </html>
